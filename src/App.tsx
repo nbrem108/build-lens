@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import './App.css'
 import { buildLensPrompt, getFeaturedLensIds, lenses, type Lens } from './lens'
+import { getSpecimensForLens, specimens } from './specimens'
 
 const categoryLabels: Record<Lens['category'], string> = {
   frontend: 'Frontend systems',
@@ -20,6 +21,7 @@ const defaultContext = {
 
 function App() {
   const [activeLensId, setActiveLensId] = useState(lenses[0]?.id ?? '')
+  const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
   const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
     'frontend-state-ownership',
     'youtube-lesson-to-pattern',
@@ -31,6 +33,8 @@ function App() {
   const [desiredOutcome, setDesiredOutcome] = useState(defaultContext.desiredOutcome)
 
   const activeLens = lenses.find((lens) => lens.id === activeLensId) ?? lenses[0]
+  const activeSpecimen = specimens.find((specimen) => specimen.id === activeSpecimenId) ?? specimens[0]
+  const relatedSpecimens = getSpecimensForLens(activeLens.id)
   const featuredIds = useMemo(() => getFeaturedLensIds(), [])
   const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
 
@@ -55,7 +59,7 @@ function App() {
             </p>
             <div className="hero-actions">
               <a href="#atlas" className="button primary">Explore the atlas</a>
-              <a href="#playground" className="button ghost">Try this lens</a>
+              <a href="#specimens" className="button ghost">Study specimens</a>
             </div>
           </div>
           <div className="specimen-stack" aria-label="Example lens cards">
@@ -98,9 +102,61 @@ function App() {
           <ul>{activeLens.useWhen.map((item) => <li key={item}>{item}</li>)}</ul>
           <h4>Checklist</h4>
           <ul>{activeLens.checklist.map((item) => <li key={item}>{item}</li>)}</ul>
-          <h4>Prompt moves</h4>
-          <ul>{activeLens.promptMoves.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h4>Related specimens</h4>
+          <div className="mini-specimens">
+            {relatedSpecimens.map((specimen) => (
+              <button type="button" key={specimen.id} onClick={() => setActiveSpecimenId(specimen.id)}>
+                {specimen.title}
+              </button>
+            ))}
+          </div>
         </aside>
+      </section>
+
+      <section className="section-heading" id="specimens">
+        <p className="eyebrow">Specimen studio</p>
+        <h2>Make the knowledge visible with before/after studies.</h2>
+        <p>Each specimen turns an abstract prompt lesson into a teachable product judgment exercise.</p>
+      </section>
+
+      <section className="specimen-studio" aria-labelledby="specimen-title">
+        <div className="specimen-tabs" aria-label="Specimen examples">
+          {specimens.map((specimen) => (
+            <button
+              type="button"
+              key={specimen.id}
+              className={specimen.id === activeSpecimen.id ? 'active' : ''}
+              onClick={() => setActiveSpecimenId(specimen.id)}
+            >
+              {specimen.title}
+            </button>
+          ))}
+        </div>
+        <article className="specimen-detail">
+          <div className="specimen-intro">
+            <p className="eyebrow">Before / after lens</p>
+            <h3 id="specimen-title">{activeSpecimen.title}</h3>
+            <p>{activeSpecimen.setup}</p>
+          </div>
+          <div className="comparison-grid">
+            <section className="comparison-card before-card">
+              <span>Before</span>
+              <h4>{activeSpecimen.before.title}</h4>
+              <p>{activeSpecimen.before.caption}</p>
+              <ul>{activeSpecimen.before.bullets.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+            <section className="comparison-card after-card">
+              <span>After</span>
+              <h4>{activeSpecimen.after.title}</h4>
+              <p>{activeSpecimen.after.caption}</p>
+              <ul>{activeSpecimen.after.bullets.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+          </div>
+          <div className="takeaway-card">
+            <strong>{activeSpecimen.takeaway}</strong>
+            <p>{activeSpecimen.exercise}</p>
+          </div>
+        </article>
       </section>
 
       <section className="playground" id="playground" aria-labelledby="playground-title">
