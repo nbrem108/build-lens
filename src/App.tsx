@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import './App.css'
 import { buildLensPrompt, getFeaturedLensIds, lenses, type Lens } from './lens'
 import { getSpecimensForLens, specimens } from './specimens'
+import { buildDeckReviewMode, critiqueMicroscene, microscene, tasteDeckCards } from './tasteDeck'
 
 const categoryLabels: Record<Lens['category'], string> = {
   frontend: 'Frontend systems',
@@ -22,6 +23,11 @@ const defaultContext = {
 function App() {
   const [activeLensId, setActiveLensId] = useState(lenses[0]?.id ?? '')
   const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
+  const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>([
+    'honest-empty-states',
+    'state-ownership',
+    'proof-contract',
+  ])
   const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
     'frontend-state-ownership',
     'youtube-lesson-to-pattern',
@@ -37,10 +43,19 @@ function App() {
   const relatedSpecimens = getSpecimensForLens(activeLens.id)
   const featuredIds = useMemo(() => getFeaturedLensIds(), [])
   const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
+  const deckMode = buildDeckReviewMode(selectedDeckIds)
+  const selectedScene = microscene[0]
+  const sceneCritique = critiqueMicroscene(selectedScene.id, selectedDeckIds)
 
   function toggleLens(id: string) {
     setSelectedLensIds((current) =>
       current.includes(id) ? current.filter((lensId) => lensId !== id) : [...current, id],
+    )
+  }
+
+  function toggleDeckCard(id: string) {
+    setSelectedDeckIds((current) =>
+      current.includes(id) ? current.filter((cardId) => cardId !== id) : [...current, id],
     )
   }
 
@@ -58,7 +73,7 @@ function App() {
               surface you are building right now.
             </p>
             <div className="hero-actions">
-              <a href="#atlas" className="button primary">Explore the atlas</a>
+              <a href="#taste-deck" className="button primary">Build a taste deck</a>
               <a href="#specimens" className="button ghost">Study specimens</a>
             </div>
           </div>
@@ -67,6 +82,77 @@ function App() {
             <div className="specimen-card card-two">Empty state → honest next action</div>
             <div className="specimen-card card-three">Implemented → proof → verdict</div>
           </div>
+        </div>
+      </section>
+
+      <section className="section-heading" id="taste-deck">
+        <p className="eyebrow">Taste Deck</p>
+        <h2>Stack judgment cards and watch the review mode change.</h2>
+        <p>
+          This is the playground move: each card catches a different kind of product slop. Select cards,
+          inspect the generated review mode, then apply it to a flawed UI microscene.
+        </p>
+      </section>
+
+      <section className="taste-lab" aria-labelledby="deck-mode-title">
+        <div className="deck-grid" aria-label="Taste Deck cards">
+          {tasteDeckCards.map((card) => (
+            <button
+              type="button"
+              className={`taste-card suit-${card.suit} ${selectedDeckIds.includes(card.id) ? 'selected' : ''}`}
+              key={card.id}
+              onClick={() => toggleDeckCard(card.id)}
+            >
+              <span>{card.suit}</span>
+              <strong>{card.title}</strong>
+              <em>{card.visualCue}</em>
+              <small>{card.microcopy}</small>
+            </button>
+          ))}
+        </div>
+
+        <aside className="review-mode-card">
+          <p className="eyebrow">Generated review mode</p>
+          <h3 id="deck-mode-title">{deckMode.title}</h3>
+          <h4>What this deck catches</h4>
+          <ul>{deckMode.catches.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h4>Deck checklist</h4>
+          <ul>{deckMode.checklist.map((item) => <li key={item}>{item}</li>)}</ul>
+        </aside>
+      </section>
+
+      <section className="microscene-lab" aria-labelledby="microscene-title">
+        <div className="microscene-copy">
+          <p className="eyebrow">Critique Microscene</p>
+          <h2 id="microscene-title">{selectedScene.title}</h2>
+          <p>{selectedScene.context}</p>
+        </div>
+        <div className="microscene-grid">
+          <section className="scene-screen bad-screen">
+            <span>Bad scene</span>
+            <h3>{selectedScene.badScene.title}</h3>
+            <p>{selectedScene.badScene.copy}</p>
+            <div className="metric-strip">
+              {selectedScene.badScene.metrics.map((metric) => <strong key={metric}>{metric}</strong>)}
+            </div>
+            <ul>{selectedScene.badScene.flags.map((flag) => <li key={flag}>{flag}</li>)}</ul>
+          </section>
+          <section className="scene-screen good-screen">
+            <span>Better scene</span>
+            <h3>{selectedScene.goodScene.title}</h3>
+            <p>{selectedScene.goodScene.copy}</p>
+            <div className="action-strip">
+              {selectedScene.goodScene.actions.map((action) => <button type="button" key={action}>{action}</button>)}
+            </div>
+            <ul>{selectedScene.goodScene.proof.map((proof) => <li key={proof}>{proof}</li>)}</ul>
+          </section>
+          <section className="critique-panel">
+            <span>Deck critique</span>
+            <h3>What the selected cards reveal</h3>
+            <ul>{sceneCritique.findings.slice(0, 7).map((finding) => <li key={finding}>{finding}</li>)}</ul>
+            <p>{sceneCritique.recommendation}</p>
+            <pre>{sceneCritique.nextPrompt}</pre>
+          </section>
         </div>
       </section>
 

@@ -6,6 +6,8 @@ This first slice is intentionally static and content-driven. It avoids auth, dat
 
 ## First slice
 
+- Taste Deck card-builder that turns selected judgment cards into a review mode
+- Critique Microscene for practicing product judgment on flawed UI examples
 - Visual atlas wall of reusable lenses
 - Detail drawer for each lens
 - Specimen Studio with before/after product judgment studies

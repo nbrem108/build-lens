@@ -120,6 +120,54 @@ h4 { margin: 24px 0 8px; }
 .takeaway-card { border-radius: 26px; padding: 22px; color: #fff; background: linear-gradient(135deg, var(--night), #3b0764); }
 .takeaway-card strong { display: block; margin-bottom: 10px; font-size: 1.2rem; line-height: 1.3; }
 .takeaway-card p { color: rgba(255,255,255,.72); margin-bottom: 0; }
+.taste-lab { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 22px; align-items: start; }
+.deck-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.taste-card {
+  min-height: 250px;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  border-radius: 28px;
+  padding: 20px;
+  text-align: left;
+  color: #fff;
+  background: var(--night);
+  box-shadow: 0 28px 70px rgba(21, 19, 29, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, outline-color 0.2s ease;
+}
+.taste-card:hover, .taste-card.selected { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 34px 86px rgba(21, 19, 29, 0.34); }
+.taste-card.selected { outline: 4px solid rgba(250, 204, 21, 0.72); outline-offset: 3px; }
+.taste-card span { display: inline-flex; border-radius: 999px; padding: 6px 9px; background: rgba(255, 255, 255, 0.16); font-size: 0.7rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+.taste-card strong { display: block; margin: 18px 0 14px; font-size: 1.45rem; line-height: 0.95; letter-spacing: -0.05em; }
+.taste-card em { display: block; color: rgba(255, 255, 255, 0.88); font-style: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.taste-card small { display: block; margin-top: 18px; color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; line-height: 1.45; }
+.suit-truth { background: linear-gradient(145deg, #9a3412, #f26838); }
+.suit-structure { background: linear-gradient(145deg, #1e1b4b, #7147ff); }
+.suit-proof { background: linear-gradient(145deg, #111827, #0f766e); }
+.suit-flow { background: linear-gradient(145deg, #701a75, #db2777); }
+.suit-learning { background: linear-gradient(145deg, #713f12, #ca8a04); }
+.suit-safety { background: linear-gradient(145deg, #064e3b, #0d9488); }
+.review-mode-card, .microscene-lab {
+  border: 1px solid var(--line);
+  border-radius: 34px;
+  padding: 26px;
+  background: rgba(255, 250, 241, 0.8);
+  box-shadow: var(--shadow);
+}
+.review-mode-card { position: sticky; top: 24px; }
+.review-mode-card li { color: var(--muted); line-height: 1.55; }
+.microscene-lab { margin-top: 40px; }
+.microscene-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.scene-screen, .critique-panel { min-height: 360px; border-radius: 30px; padding: 22px; text-align: left; }
+.scene-screen span, .critique-panel span { display: inline-flex; border-radius: 999px; padding: 7px 10px; color: #fff; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+.bad-screen { background: #fff7ed; border: 1px solid rgba(154, 52, 18, 0.2); }
+.good-screen { background: #ecfdf5; border: 1px solid rgba(13, 148, 136, 0.2); }
+.bad-screen span { background: #9a3412; }
+.good-screen span { background: var(--teal); }
+.critique-panel { color: #fff; background: linear-gradient(145deg, #15131d, #3b0764); }
+.critique-panel li, .critique-panel p { color: rgba(255, 255, 255, 0.74); line-height: 1.5; }
+.critique-panel pre { max-height: 180px; margin-top: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); }
+.metric-strip, .action-strip { display: grid; gap: 10px; margin: 20px 0; }
+.metric-strip strong { border-radius: 18px; padding: 16px; background: rgba(154, 52, 18, 0.1); color: #9a3412; }
+.action-strip button { border: 0; border-radius: 18px; padding: 14px; color: #fff; background: var(--teal); font-weight: 900; }
 .playground { margin-top: 72px; border-radius: 38px; padding: 34px; }
 .builder-grid { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 24px; margin-top: 28px; }
 .prompt-form { display: grid; gap: 14px; }
@@ -138,7 +186,7 @@ pre { margin: 0; padding: 20px; white-space: pre-wrap; overflow: auto; max-heigh
 
 @media (max-width: 1050px) {
   .app-shell { padding: 14px; }
-  .hero-grid, .atlas-layout, .builder-grid, .specimen-studio { grid-template-columns: 1fr; }
+  .hero-grid, .atlas-layout, .builder-grid, .specimen-studio, .taste-lab, .microscene-grid { grid-template-columns: 1fr; }
   .hero-panel, .playground, .specimen-studio { border-radius: 26px; padding: 22px; }
   .specimen-stack { min-height: 380px; }
   .detail-panel { position: static; }
@@ -147,7 +195,7 @@ pre { margin: 0; padding: 20px; white-space: pre-wrap; overflow: auto; max-heigh
 
 @media (max-width: 720px) {
   h1 { font-size: clamp(3rem, 17vw, 5rem); }
-  .lens-wall, .comparison-grid { grid-template-columns: 1fr; }
+  .lens-wall, .comparison-grid, .deck-grid { grid-template-columns: 1fr; }
   .specimen-card { min-height: 150px; font-size: 1.25rem; }
   .hero-actions { flex-direction: column; }
   .button { width: 100%; }
