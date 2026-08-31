@@ -6,6 +6,7 @@ This first slice is intentionally static and content-driven. It avoids auth, dat
 
 ## First slice
 
+- Guided critique workflow that moves from brief → inspect → mark → transform → handoff
 - Taste Deck card-builder that turns selected judgment cards into a review mode
 - Critique Microscene for practicing product judgment on flawed UI examples
 - Visual atlas wall of reusable lenses
