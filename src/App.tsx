@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import './App.css'
-import { buildLensPrompt, getFeaturedLensIds, lenses, type Lens } from './lens'
+import { lenses, type Lens } from './lens'
 import { getSpecimensForLens, specimens } from './specimens'
 import { buildDeckReviewMode, critiqueMicroscene, microscene, tasteDeckCards } from './tasteDeck'
-import { buildCritiqueRun, critiqueWorkflowSteps, type CritiqueWorkflowStep } from './workflow'
+import { critiqueWorkflowSteps, type CritiqueWorkflowStep } from './workflow'
 import { buildScenarioHandoff, uiScenarios } from './scenarios'
 import {
   buildTrialHandoff,
@@ -24,13 +24,6 @@ const categoryLabels: Record<Lens['category'], string> = {
   'kids-offline': 'Kids offline',
 }
 
-const defaultContext = {
-  project: 'Build Lens',
-  surface: 'visual atlas homepage',
-  concern: 'the knowledge should feel visible, useful, and reusable instead of buried in markdown',
-  desiredOutcome: 'define a polished first slice with verification criteria',
-}
-
 function App() {
   const [activeLensId, setActiveLensId] = useState(lenses[0]?.id ?? '')
   const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
@@ -40,15 +33,6 @@ function App() {
   const [activeTrialState, setActiveTrialState] = useState<TrialState>('active')
   const [activeFrameworkMove, setActiveFrameworkMove] = useState<FrameworkMove>('route-agnostic-drawer')
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(['honest-empty-states', 'state-ownership', 'proof-contract'])
-  const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
-    'frontend-state-ownership',
-    'youtube-lesson-to-pattern',
-    'final-feature-polish-pass',
-  ])
-  const [project, setProject] = useState(defaultContext.project)
-  const [surface, setSurface] = useState(defaultContext.surface)
-  const [concern, setConcern] = useState(defaultContext.concern)
-  const [desiredOutcome, setDesiredOutcome] = useState(defaultContext.desiredOutcome)
 
   const activeLens = lenses.find((lens) => lens.id === activeLensId) ?? lenses[0]
   const activeSpecimen = specimens.find((specimen) => specimen.id === activeSpecimenId) ?? specimens[0]
@@ -62,21 +46,10 @@ function App() {
     frameworkMove: activeFrameworkMove,
   })
   const relatedSpecimens = getSpecimensForLens(activeLens.id)
-  const featuredIds = useMemo(() => getFeaturedLensIds(), [])
-  const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
   const deckMode = buildDeckReviewMode(selectedDeckIds)
   const selectedScene = microscene[0]
   const sceneCritique = critiqueMicroscene(selectedScene.id, selectedDeckIds)
-  const critiqueRun = buildCritiqueRun({
-    surface: 'Fake dashboard empty state',
-    goal: 'Make the first-user experience truthful, useful, and implementation-ready',
-    selectedCardIds: selectedDeckIds,
-  })
   const scenarioHandoff = buildScenarioHandoff(activeScenario.id)
-
-  function toggleLens(id: string) {
-    setSelectedLensIds((current) => (current.includes(id) ? current.filter((lensId) => lensId !== id) : [...current, id]))
-  }
 
   function toggleDeckCard(id: string) {
     setSelectedDeckIds((current) => (current.includes(id) ? current.filter((cardId) => cardId !== id) : [...current, id]))
@@ -100,14 +73,20 @@ function App() {
             </div>
           </div>
           <div className="run-console" aria-label="Critique run preview">
-            <div className="console-topline"><span></span><span></span><span></span>Run #004</div>
-            <h2>{critiqueRun.modeTitle}</h2>
+            <div className="console-topline"><span></span><span></span><span></span>Bench #008</div>
+            <h2>Trial loop</h2>
             <ol>
-              {critiqueWorkflowSteps.map((step) => (
-                <li key={step.id} className={step.id === activeStep.id ? 'active' : ''}>{step.title}</li>
-              ))}
+              <li className="active">Choose a UI model</li>
+              <li>Switch state</li>
+              <li>Pick framework move</li>
+              <li>Compare usefulness</li>
+              <li>Extract build work</li>
             </ol>
-            <pre>{critiqueRun.finalPrompt}</pre>
+            <div className="console-evidence">
+              <strong>{activeTrialVariant.title}</strong>
+              <span>{activeTrialState} · {formatFrameworkMove(activeFrameworkMove)}</span>
+              <p>{activeTrialVariant.stateBehavior[activeTrialState]}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -305,7 +284,7 @@ function App() {
         </div>
 
         <aside className="review-mode-card">
-          <p className="eyebrow">Generated review mode</p>
+          <p className="eyebrow">Deck review mode</p>
           <h3 id="deck-mode-title">{deckMode.title}</h3>
           <h4>What this deck catches</h4>
           <ul>{deckMode.catches.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -340,7 +319,7 @@ function App() {
             <h3>What the selected cards reveal</h3>
             <ul>{sceneCritique.findings.slice(0, 7).map((finding) => <li key={finding}>{finding}</li>)}</ul>
             <p>{sceneCritique.recommendation}</p>
-            <pre>{sceneCritique.nextPrompt}</pre>
+            <div className="build-note">Next build move: replace the weak pattern, preserve the state contract, and test the selected UI behavior.</div>
           </section>
         </div>
       </section>
@@ -395,35 +374,6 @@ function App() {
         </article>
       </section>
 
-      <section className="playground" id="playground" aria-labelledby="playground-title">
-        <div>
-          <p className="eyebrow">Prompt fallback</p>
-          <h2 id="playground-title">Generate a classic prompt when you need one.</h2>
-          <p>The prompt form stays available, but the primary experience is now the critique run above.</p>
-        </div>
-
-        <div className="builder-grid">
-          <form className="prompt-form">
-            <label>Project<input value={project} onChange={(event) => setProject(event.target.value)} /></label>
-            <label>Surface or flow<input value={surface} onChange={(event) => setSurface(event.target.value)} /></label>
-            <label>Concern<textarea value={concern} onChange={(event) => setConcern(event.target.value)} /></label>
-            <label>Desired outcome<textarea value={desiredOutcome} onChange={(event) => setDesiredOutcome(event.target.value)} /></label>
-            <fieldset>
-              <legend>Selected lenses</legend>
-              {featuredIds.map((id) => {
-                const lens = lenses.find((item) => item.id === id)
-                if (!lens) return null
-                return <label className="check-row" key={id}><input type="checkbox" checked={selectedLensIds.includes(id)} onChange={() => toggleLens(id)} />{lens.title}</label>
-              })}
-            </fieldset>
-          </form>
-
-          <section className="prompt-output" aria-label="Generated prompt">
-            <div className="output-header"><span>Generated prompt</span><button type="button" onClick={() => navigator.clipboard?.writeText(generatedPrompt)}>Copy</button></div>
-            <pre>{generatedPrompt}</pre>
-          </section>
-        </div>
-      </section>
     </main>
   )
 }
