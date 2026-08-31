@@ -27,7 +27,7 @@ button { cursor: pointer; }
 a { color: inherit; }
 
 .app-shell { width: min(1440px, 100%); margin: 0 auto; padding: 28px; }
-.hero-panel, .playground, .detail-panel, .lens-card {
+.hero-panel, .playground, .detail-panel, .lens-card, .specimen-studio {
   border: 1px solid var(--line);
   background: rgba(255, 250, 241, 0.72);
   box-shadow: var(--shadow);
@@ -57,7 +57,7 @@ h1 { max-width: 780px; margin-bottom: 24px; font-size: clamp(3.4rem, 8vw, 8.8rem
 h2 { font-size: clamp(2rem, 4vw, 4.8rem); line-height: .9; letter-spacing: -.06em; margin-bottom: 14px; }
 h3 { font-size: 2rem; line-height: 1; margin: 10px 0 14px; }
 h4 { margin: 24px 0 8px; }
-.hero-lede, .section-heading p, .playground > div:first-child p { max-width: 760px; color: var(--muted); font-size: 1.1rem; line-height: 1.7; }
+.hero-lede, .section-heading p, .playground > div:first-child p, .specimen-intro p { max-width: 760px; color: var(--muted); font-size: 1.1rem; line-height: 1.7; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 14px 20px; text-decoration: none; font-weight: 800; }
 .button.primary { color: #fff; background: var(--night); }
@@ -94,6 +94,32 @@ h4 { margin: 24px 0 8px; }
 .detail-panel p, .detail-panel li { color: var(--muted); line-height: 1.55; }
 .detail-panel ul { padding-left: 20px; }
 .diagram-line { margin: 20px 0; border-radius: 20px; padding: 18px; color: #fff; background: linear-gradient(135deg, var(--night), var(--violet)); font-weight: 900; }
+.mini-specimens { display: flex; flex-wrap: wrap; gap: 8px; }
+.mini-specimens button, .specimen-tabs button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: rgba(255,255,255,.65);
+  font-weight: 800;
+}
+.mini-specimens button:hover, .specimen-tabs button:hover, .specimen-tabs button.active { border-color: rgba(242, 104, 56, .55); background: #fff7ed; }
+.specimen-studio { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; border-radius: 38px; padding: 24px; }
+.specimen-tabs { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.specimen-tabs button { border-radius: 18px; padding: 13px 14px; text-align: left; }
+.specimen-tabs button.active { color: #fff; background: var(--night); border-color: var(--night); }
+.specimen-detail { display: grid; gap: 22px; }
+.comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.comparison-card { border: 1px solid var(--line); border-radius: 28px; padding: 22px; background: rgba(255,255,255,.58); }
+.comparison-card span { display: inline-flex; border-radius: 999px; padding: 6px 9px; color: #fff; font-weight: 900; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
+.before-card span { background: #9a3412; }
+.after-card span { background: var(--teal); }
+.comparison-card h4 { margin-top: 18px; font-size: 1.5rem; line-height: 1; }
+.comparison-card p, .comparison-card li, .takeaway-card p { color: var(--muted); line-height: 1.55; }
+.comparison-card ul { padding-left: 20px; }
+.takeaway-card { border-radius: 26px; padding: 22px; color: #fff; background: linear-gradient(135deg, var(--night), #3b0764); }
+.takeaway-card strong { display: block; margin-bottom: 10px; font-size: 1.2rem; line-height: 1.3; }
+.takeaway-card p { color: rgba(255,255,255,.72); margin-bottom: 0; }
 .playground { margin-top: 72px; border-radius: 38px; padding: 34px; }
 .builder-grid { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 24px; margin-top: 28px; }
 .prompt-form { display: grid; gap: 14px; }
@@ -112,15 +138,16 @@ pre { margin: 0; padding: 20px; white-space: pre-wrap; overflow: auto; max-heigh
 
 @media (max-width: 1050px) {
   .app-shell { padding: 14px; }
-  .hero-grid, .atlas-layout, .builder-grid { grid-template-columns: 1fr; }
-  .hero-panel, .playground { border-radius: 26px; padding: 22px; }
+  .hero-grid, .atlas-layout, .builder-grid, .specimen-studio { grid-template-columns: 1fr; }
+  .hero-panel, .playground, .specimen-studio { border-radius: 26px; padding: 22px; }
   .specimen-stack { min-height: 380px; }
   .detail-panel { position: static; }
+  .specimen-tabs { flex-direction: row; flex-wrap: wrap; }
 }
 
 @media (max-width: 720px) {
   h1 { font-size: clamp(3rem, 17vw, 5rem); }
-  .lens-wall { grid-template-columns: 1fr; }
+  .lens-wall, .comparison-grid { grid-template-columns: 1fr; }
   .specimen-card { min-height: 150px; font-size: 1.25rem; }
   .hero-actions { flex-direction: column; }
   .button { width: 100%; }
