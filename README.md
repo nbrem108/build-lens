@@ -6,6 +6,7 @@ This first slice is intentionally static and content-driven. It avoids auth, dat
 
 ## First slice
 
+- Future UI Scenario Lab using clearly-labeled educational mock data for dashboards, charts, tables, and CRUD workbenches
 - Guided critique workflow that moves from brief → inspect → mark → transform → handoff
 - Taste Deck card-builder that turns selected judgment cards into a review mode
 - Critique Microscene for practicing product judgment on flawed UI examples
