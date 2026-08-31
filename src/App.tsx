@@ -3,6 +3,7 @@ import './App.css'
 import { buildLensPrompt, getFeaturedLensIds, lenses, type Lens } from './lens'
 import { getSpecimensForLens, specimens } from './specimens'
 import { buildDeckReviewMode, critiqueMicroscene, microscene, tasteDeckCards } from './tasteDeck'
+import { buildCritiqueRun, critiqueWorkflowSteps, type CritiqueWorkflowStep } from './workflow'
 
 const categoryLabels: Record<Lens['category'], string> = {
   frontend: 'Frontend systems',
@@ -23,11 +24,8 @@ const defaultContext = {
 function App() {
   const [activeLensId, setActiveLensId] = useState(lenses[0]?.id ?? '')
   const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
-  const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>([
-    'honest-empty-states',
-    'state-ownership',
-    'proof-contract',
-  ])
+  const [activeStepId, setActiveStepId] = useState<CritiqueWorkflowStep['id']>('brief')
+  const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(['honest-empty-states', 'state-ownership', 'proof-contract'])
   const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
     'frontend-state-ownership',
     'youtube-lesson-to-pattern',
@@ -40,58 +38,90 @@ function App() {
 
   const activeLens = lenses.find((lens) => lens.id === activeLensId) ?? lenses[0]
   const activeSpecimen = specimens.find((specimen) => specimen.id === activeSpecimenId) ?? specimens[0]
+  const activeStep = critiqueWorkflowSteps.find((step) => step.id === activeStepId) ?? critiqueWorkflowSteps[0]
   const relatedSpecimens = getSpecimensForLens(activeLens.id)
   const featuredIds = useMemo(() => getFeaturedLensIds(), [])
   const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
   const deckMode = buildDeckReviewMode(selectedDeckIds)
   const selectedScene = microscene[0]
   const sceneCritique = critiqueMicroscene(selectedScene.id, selectedDeckIds)
+  const critiqueRun = buildCritiqueRun({
+    surface: 'Fake dashboard empty state',
+    goal: 'Make the first-user experience truthful, useful, and implementation-ready',
+    selectedCardIds: selectedDeckIds,
+  })
 
   function toggleLens(id: string) {
-    setSelectedLensIds((current) =>
-      current.includes(id) ? current.filter((lensId) => lensId !== id) : [...current, id],
-    )
+    setSelectedLensIds((current) => (current.includes(id) ? current.filter((lensId) => lensId !== id) : [...current, id]))
   }
 
   function toggleDeckCard(id: string) {
-    setSelectedDeckIds((current) =>
-      current.includes(id) ? current.filter((cardId) => cardId !== id) : [...current, id],
-    )
+    setSelectedDeckIds((current) => (current.includes(id) ? current.filter((cardId) => cardId !== id) : [...current, id]))
   }
 
   return (
     <main className="app-shell">
-      <section className="hero-panel" aria-labelledby="hero-title">
-        <div className="nav-pill">Build Lens · visual atlas MVP</div>
+      <section className="hero-panel workflow-hero" aria-labelledby="hero-title">
+        <div className="nav-pill">Build Lens · workflow lab</div>
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Prompts, patterns, taste, proof</p>
-            <h1 id="hero-title">A visual field guide for product builders.</h1>
+            <p className="eyebrow">Not a prompt page. A critique machine.</p>
+            <h1 id="hero-title">Practice product judgment in a live workflow.</h1>
             <p className="hero-lede">
-              Explore reusable lenses from YouTube learning, frontend system design, UI crispness, agent
-              workflows, and product-readiness reviews. Select a few and generate a useful prompt for the
-              surface you are building right now.
+              Build a taste deck, run it against a flawed UI microscene, watch the critique appear, then ship
+              a concrete implementation prompt with acceptance criteria and proof requirements.
             </p>
             <div className="hero-actions">
-              <a href="#taste-deck" className="button primary">Build a taste deck</a>
-              <a href="#specimens" className="button ghost">Study specimens</a>
+              <a href="#workflow" className="button primary">Start the critique run</a>
+              <a href="#taste-deck" className="button ghost">Build a deck</a>
             </div>
           </div>
-          <div className="specimen-stack" aria-label="Example lens cards">
-            <div className="specimen-card card-one">Video → principle → prompt</div>
-            <div className="specimen-card card-two">Empty state → honest next action</div>
-            <div className="specimen-card card-three">Implemented → proof → verdict</div>
+          <div className="run-console" aria-label="Critique run preview">
+            <div className="console-topline"><span></span><span></span><span></span>Run #004</div>
+            <h2>{critiqueRun.modeTitle}</h2>
+            <ol>
+              {critiqueWorkflowSteps.map((step) => (
+                <li key={step.id} className={step.id === activeStep.id ? 'active' : ''}>{step.title}</li>
+              ))}
+            </ol>
+            <pre>{critiqueRun.finalPrompt}</pre>
           </div>
         </div>
+      </section>
+
+      <section className="workflow-board" id="workflow" aria-labelledby="workflow-title">
+        <div className="workflow-copy">
+          <p className="eyebrow">Guided run</p>
+          <h2 id="workflow-title">Move through the critique, step by step.</h2>
+          <p>This is the product shift: Build Lens should produce decisions and artifacts, not just explain ideas.</p>
+        </div>
+        <div className="workflow-steps" role="tablist" aria-label="Critique workflow steps">
+          {critiqueWorkflowSteps.map((step, index) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step.id === activeStep.id}
+              className={step.id === activeStep.id ? 'active' : ''}
+              key={step.id}
+              onClick={() => setActiveStepId(step.id)}
+            >
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              {step.title}
+            </button>
+          ))}
+        </div>
+        <article className="active-work-card">
+          <p className="eyebrow">Current action</p>
+          <h3>{activeStep.title}</h3>
+          <p>{activeStep.userAction}</p>
+          <div className="artifact-chip">Produces: {activeStep.outputArtifact}</div>
+        </article>
       </section>
 
       <section className="section-heading" id="taste-deck">
         <p className="eyebrow">Taste Deck</p>
         <h2>Stack judgment cards and watch the review mode change.</h2>
-        <p>
-          This is the playground move: each card catches a different kind of product slop. Select cards,
-          inspect the generated review mode, then apply it to a flawed UI microscene.
-        </p>
+        <p>Select cards that catch product slop. The deck becomes an active critique mode for the microscene below.</p>
       </section>
 
       <section className="taste-lab" aria-labelledby="deck-mode-title">
@@ -132,18 +162,14 @@ function App() {
             <span>Bad scene</span>
             <h3>{selectedScene.badScene.title}</h3>
             <p>{selectedScene.badScene.copy}</p>
-            <div className="metric-strip">
-              {selectedScene.badScene.metrics.map((metric) => <strong key={metric}>{metric}</strong>)}
-            </div>
+            <div className="metric-strip">{selectedScene.badScene.metrics.map((metric) => <strong key={metric}>{metric}</strong>)}</div>
             <ul>{selectedScene.badScene.flags.map((flag) => <li key={flag}>{flag}</li>)}</ul>
           </section>
           <section className="scene-screen good-screen">
             <span>Better scene</span>
             <h3>{selectedScene.goodScene.title}</h3>
             <p>{selectedScene.goodScene.copy}</p>
-            <div className="action-strip">
-              {selectedScene.goodScene.actions.map((action) => <button type="button" key={action}>{action}</button>)}
-            </div>
+            <div className="action-strip">{selectedScene.goodScene.actions.map((action) => <button type="button" key={action}>{action}</button>)}</div>
             <ul>{selectedScene.goodScene.proof.map((proof) => <li key={proof}>{proof}</li>)}</ul>
           </section>
           <section className="critique-panel">
@@ -157,20 +183,15 @@ function App() {
       </section>
 
       <section className="section-heading" id="atlas">
-        <p className="eyebrow">Atlas wall</p>
-        <h2>Reusable lenses, displayed like design specimens.</h2>
-        <p>Click a card to inspect the idea, checklist, prompt moves, and where it should be applied.</p>
+        <p className="eyebrow">Reference layer</p>
+        <h2>The atlas still exists, but it supports the run.</h2>
+        <p>Use cards as reference material after the workflow points you to the lens you need.</p>
       </section>
 
-      <section className="atlas-layout">
+      <section className="atlas-layout compact-atlas">
         <div className="lens-wall" aria-label="Build Lens cards">
           {lenses.map((lens) => (
-            <button
-              type="button"
-              className={`lens-card ${activeLens.id === lens.id ? 'active' : ''}`}
-              key={lens.id}
-              onClick={() => setActiveLensId(lens.id)}
-            >
+            <button type="button" className={`lens-card ${activeLens.id === lens.id ? 'active' : ''}`} key={lens.id} onClick={() => setActiveLensId(lens.id)}>
               <span className="category">{categoryLabels[lens.category]}</span>
               <strong>{lens.title}</strong>
               <span>{lens.summary}</span>
@@ -184,121 +205,58 @@ function App() {
           <h3 id="active-lens-title">{activeLens.title}</h3>
           <p>{activeLens.principle}</p>
           <div className="diagram-line">{activeLens.visual}</div>
-          <h4>Use when</h4>
-          <ul>{activeLens.useWhen.map((item) => <li key={item}>{item}</li>)}</ul>
           <h4>Checklist</h4>
           <ul>{activeLens.checklist.map((item) => <li key={item}>{item}</li>)}</ul>
           <h4>Related specimens</h4>
           <div className="mini-specimens">
-            {relatedSpecimens.map((specimen) => (
-              <button type="button" key={specimen.id} onClick={() => setActiveSpecimenId(specimen.id)}>
-                {specimen.title}
-              </button>
-            ))}
+            {relatedSpecimens.map((specimen) => <button type="button" key={specimen.id} onClick={() => setActiveSpecimenId(specimen.id)}>{specimen.title}</button>)}
           </div>
         </aside>
       </section>
 
-      <section className="section-heading" id="specimens">
-        <p className="eyebrow">Specimen studio</p>
-        <h2>Make the knowledge visible with before/after studies.</h2>
-        <p>Each specimen turns an abstract prompt lesson into a teachable product judgment exercise.</p>
-      </section>
-
       <section className="specimen-studio" aria-labelledby="specimen-title">
         <div className="specimen-tabs" aria-label="Specimen examples">
-          {specimens.map((specimen) => (
-            <button
-              type="button"
-              key={specimen.id}
-              className={specimen.id === activeSpecimen.id ? 'active' : ''}
-              onClick={() => setActiveSpecimenId(specimen.id)}
-            >
-              {specimen.title}
-            </button>
-          ))}
+          {specimens.map((specimen) => <button type="button" key={specimen.id} className={specimen.id === activeSpecimen.id ? 'active' : ''} onClick={() => setActiveSpecimenId(specimen.id)}>{specimen.title}</button>)}
         </div>
         <article className="specimen-detail">
           <div className="specimen-intro">
-            <p className="eyebrow">Before / after lens</p>
+            <p className="eyebrow">Specimen archive</p>
             <h3 id="specimen-title">{activeSpecimen.title}</h3>
             <p>{activeSpecimen.setup}</p>
           </div>
           <div className="comparison-grid">
-            <section className="comparison-card before-card">
-              <span>Before</span>
-              <h4>{activeSpecimen.before.title}</h4>
-              <p>{activeSpecimen.before.caption}</p>
-              <ul>{activeSpecimen.before.bullets.map((item) => <li key={item}>{item}</li>)}</ul>
-            </section>
-            <section className="comparison-card after-card">
-              <span>After</span>
-              <h4>{activeSpecimen.after.title}</h4>
-              <p>{activeSpecimen.after.caption}</p>
-              <ul>{activeSpecimen.after.bullets.map((item) => <li key={item}>{item}</li>)}</ul>
-            </section>
+            <section className="comparison-card before-card"><span>Before</span><h4>{activeSpecimen.before.title}</h4><p>{activeSpecimen.before.caption}</p><ul>{activeSpecimen.before.bullets.map((item) => <li key={item}>{item}</li>)}</ul></section>
+            <section className="comparison-card after-card"><span>After</span><h4>{activeSpecimen.after.title}</h4><p>{activeSpecimen.after.caption}</p><ul>{activeSpecimen.after.bullets.map((item) => <li key={item}>{item}</li>)}</ul></section>
           </div>
-          <div className="takeaway-card">
-            <strong>{activeSpecimen.takeaway}</strong>
-            <p>{activeSpecimen.exercise}</p>
-          </div>
+          <div className="takeaway-card"><strong>{activeSpecimen.takeaway}</strong><p>{activeSpecimen.exercise}</p></div>
         </article>
       </section>
 
       <section className="playground" id="playground" aria-labelledby="playground-title">
         <div>
-          <p className="eyebrow">Try this lens</p>
-          <h2 id="playground-title">Generate a prompt from selected lenses.</h2>
-          <p>
-            This is intentionally local and lightweight: select lenses, describe the product surface, then
-            copy the generated review/build prompt into Cursor, Claude Code, Codex, Hermes, or ChatGPT.
-          </p>
+          <p className="eyebrow">Prompt fallback</p>
+          <h2 id="playground-title">Generate a classic prompt when you need one.</h2>
+          <p>The prompt form stays available, but the primary experience is now the critique run above.</p>
         </div>
 
         <div className="builder-grid">
           <form className="prompt-form">
-            <label>
-              Project
-              <input value={project} onChange={(event) => setProject(event.target.value)} />
-            </label>
-            <label>
-              Surface or flow
-              <input value={surface} onChange={(event) => setSurface(event.target.value)} />
-            </label>
-            <label>
-              Concern
-              <textarea value={concern} onChange={(event) => setConcern(event.target.value)} />
-            </label>
-            <label>
-              Desired outcome
-              <textarea value={desiredOutcome} onChange={(event) => setDesiredOutcome(event.target.value)} />
-            </label>
+            <label>Project<input value={project} onChange={(event) => setProject(event.target.value)} /></label>
+            <label>Surface or flow<input value={surface} onChange={(event) => setSurface(event.target.value)} /></label>
+            <label>Concern<textarea value={concern} onChange={(event) => setConcern(event.target.value)} /></label>
+            <label>Desired outcome<textarea value={desiredOutcome} onChange={(event) => setDesiredOutcome(event.target.value)} /></label>
             <fieldset>
               <legend>Selected lenses</legend>
               {featuredIds.map((id) => {
                 const lens = lenses.find((item) => item.id === id)
                 if (!lens) return null
-                return (
-                  <label className="check-row" key={id}>
-                    <input
-                      type="checkbox"
-                      checked={selectedLensIds.includes(id)}
-                      onChange={() => toggleLens(id)}
-                    />
-                    {lens.title}
-                  </label>
-                )
+                return <label className="check-row" key={id}><input type="checkbox" checked={selectedLensIds.includes(id)} onChange={() => toggleLens(id)} />{lens.title}</label>
               })}
             </fieldset>
           </form>
 
           <section className="prompt-output" aria-label="Generated prompt">
-            <div className="output-header">
-              <span>Generated prompt</span>
-              <button type="button" onClick={() => navigator.clipboard?.writeText(generatedPrompt)}>
-                Copy
-              </button>
-            </div>
+            <div className="output-header"><span>Generated prompt</span><button type="button" onClick={() => navigator.clipboard?.writeText(generatedPrompt)}>Copy</button></div>
             <pre>{generatedPrompt}</pre>
           </section>
         </div>
