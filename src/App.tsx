@@ -4,6 +4,7 @@ import { buildLensPrompt, getFeaturedLensIds, lenses, type Lens } from './lens'
 import { getSpecimensForLens, specimens } from './specimens'
 import { buildDeckReviewMode, critiqueMicroscene, microscene, tasteDeckCards } from './tasteDeck'
 import { buildCritiqueRun, critiqueWorkflowSteps, type CritiqueWorkflowStep } from './workflow'
+import { buildScenarioHandoff, uiScenarios } from './scenarios'
 
 const categoryLabels: Record<Lens['category'], string> = {
   frontend: 'Frontend systems',
@@ -25,6 +26,7 @@ function App() {
   const [activeLensId, setActiveLensId] = useState(lenses[0]?.id ?? '')
   const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
   const [activeStepId, setActiveStepId] = useState<CritiqueWorkflowStep['id']>('brief')
+  const [activeScenarioId, setActiveScenarioId] = useState(uiScenarios[0]?.id ?? '')
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(['honest-empty-states', 'state-ownership', 'proof-contract'])
   const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
     'frontend-state-ownership',
@@ -39,6 +41,7 @@ function App() {
   const activeLens = lenses.find((lens) => lens.id === activeLensId) ?? lenses[0]
   const activeSpecimen = specimens.find((specimen) => specimen.id === activeSpecimenId) ?? specimens[0]
   const activeStep = critiqueWorkflowSteps.find((step) => step.id === activeStepId) ?? critiqueWorkflowSteps[0]
+  const activeScenario = uiScenarios.find((scenario) => scenario.id === activeScenarioId) ?? uiScenarios[0]
   const relatedSpecimens = getSpecimensForLens(activeLens.id)
   const featuredIds = useMemo(() => getFeaturedLensIds(), [])
   const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
@@ -50,6 +53,7 @@ function App() {
     goal: 'Make the first-user experience truthful, useful, and implementation-ready',
     selectedCardIds: selectedDeckIds,
   })
+  const scenarioHandoff = buildScenarioHandoff(activeScenario.id)
 
   function toggleLens(id: string) {
     setSelectedLensIds((current) => (current.includes(id) ? current.filter((lensId) => lensId !== id) : [...current, id]))
@@ -65,14 +69,14 @@ function App() {
         <div className="nav-pill">Build Lens · workflow lab</div>
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Not a prompt page. A critique machine.</p>
-            <h1 id="hero-title">Practice product judgment in a live workflow.</h1>
+            <p className="eyebrow">Mock data. Real product judgment.</p>
+            <h1 id="hero-title">Prototype the future UI before the framework exists.</h1>
             <p className="hero-lede">
-              Build a taste deck, run it against a flawed UI microscene, watch the critique appear, then ship
-              a concrete implementation prompt with acceptance criteria and proof requirements.
+              Use clearly-labeled educational mock data to explore dashboards, charts, tables, and CRUD models.
+              The goal is not generic UI — it is seeing how AI, frontend systems, and product workflows can reshape the surface.
             </p>
             <div className="hero-actions">
-              <a href="#workflow" className="button primary">Start the critique run</a>
+              <a href="#scenario-lab" className="button primary">Open scenario lab</a>
               <a href="#taste-deck" className="button ghost">Build a deck</a>
             </div>
           </div>
@@ -87,6 +91,75 @@ function App() {
             <pre>{critiqueRun.finalPrompt}</pre>
           </div>
         </div>
+      </section>
+
+      <section className="scenario-lab" id="scenario-lab" aria-labelledby="scenario-title">
+        <div className="scenario-sidebar">
+          <p className="eyebrow">Future UI scenario lab</p>
+          <h2 id="scenario-title">Dashboards, charts, tables, and CRUD surfaces as playable specimens.</h2>
+          <p>
+            This is the strategic shift: mock data is allowed when it is explicitly educational. We use it to visualize
+            the next UI pattern, not to pretend the product has live metrics.
+          </p>
+          <div className="scenario-tabs" aria-label="UI scenarios">
+            {uiScenarios.map((scenario) => (
+              <button
+                type="button"
+                key={scenario.id}
+                className={scenario.id === activeScenario.id ? 'active' : ''}
+                onClick={() => setActiveScenarioId(scenario.id)}
+              >
+                <span>{scenario.kind}</span>
+                {scenario.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <article className={`scenario-stage scenario-${activeScenario.kind}`}>
+          <div className="scenario-warning">{activeScenario.warning}</div>
+          <div className="scenario-stage-header">
+            <span>{activeScenario.kind}</span>
+            <h3>{activeScenario.title}</h3>
+            <p>{activeScenario.userJob}</p>
+          </div>
+
+          <div className="mock-surface" aria-label={`${activeScenario.title} mock UI surface`}>
+            <div className="mock-toolbar">
+              <strong>{activeScenario.title}</strong>
+              <button type="button">Revise with AI</button>
+            </div>
+            <div className="mock-record-grid">
+              {activeScenario.mockRecords.map((record) => (
+                <div className={`mock-record status-${record.status}`} key={`${record.label}-${record.value}`}>
+                  <span>{record.label}</span>
+                  <strong>{record.value}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="mock-comparison">
+              <section>
+                <span>Bad generic move</span>
+                <p>{activeScenario.badPattern}</p>
+              </section>
+              <section>
+                <span>Future pattern</span>
+                <p>{activeScenario.futurePattern}</p>
+              </section>
+            </div>
+          </div>
+
+          <div className="scenario-output-grid">
+            <section>
+              <h4>UI moves</h4>
+              <ul>{activeScenario.uiMoves.map((move) => <li key={move}>{move}</li>)}</ul>
+            </section>
+            <section>
+              <h4>Handoff</h4>
+              <pre>{scenarioHandoff}</pre>
+            </section>
+          </div>
+        </article>
       </section>
 
       <section className="workflow-board" id="workflow" aria-labelledby="workflow-title">
