@@ -5,6 +5,15 @@ import { getSpecimensForLens, specimens } from './specimens'
 import { buildDeckReviewMode, critiqueMicroscene, microscene, tasteDeckCards } from './tasteDeck'
 import { buildCritiqueRun, critiqueWorkflowSteps, type CritiqueWorkflowStep } from './workflow'
 import { buildScenarioHandoff, uiScenarios } from './scenarios'
+import {
+  buildTrialHandoff,
+  dashboardTrialBench,
+  formatFrameworkMove,
+  getTrialVariant,
+  scoreTrialVariant,
+  type FrameworkMove,
+  type TrialState,
+} from './trialBench'
 
 const categoryLabels: Record<Lens['category'], string> = {
   frontend: 'Frontend systems',
@@ -27,6 +36,9 @@ function App() {
   const [activeSpecimenId, setActiveSpecimenId] = useState(specimens[0]?.id ?? '')
   const [activeStepId, setActiveStepId] = useState<CritiqueWorkflowStep['id']>('brief')
   const [activeScenarioId, setActiveScenarioId] = useState(uiScenarios[0]?.id ?? '')
+  const [activeTrialVariantId, setActiveTrialVariantId] = useState(dashboardTrialBench.variants[1]?.id ?? '')
+  const [activeTrialState, setActiveTrialState] = useState<TrialState>('active')
+  const [activeFrameworkMove, setActiveFrameworkMove] = useState<FrameworkMove>('route-agnostic-drawer')
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(['honest-empty-states', 'state-ownership', 'proof-contract'])
   const [selectedLensIds, setSelectedLensIds] = useState<string[]>([
     'frontend-state-ownership',
@@ -42,6 +54,13 @@ function App() {
   const activeSpecimen = specimens.find((specimen) => specimen.id === activeSpecimenId) ?? specimens[0]
   const activeStep = critiqueWorkflowSteps.find((step) => step.id === activeStepId) ?? critiqueWorkflowSteps[0]
   const activeScenario = uiScenarios.find((scenario) => scenario.id === activeScenarioId) ?? uiScenarios[0]
+  const activeTrialVariant = getTrialVariant(activeTrialVariantId) ?? dashboardTrialBench.variants[0]
+  const activeTrialScore = scoreTrialVariant(activeTrialVariant.id)
+  const trialHandoff = buildTrialHandoff({
+    variantId: activeTrialVariant.id,
+    state: activeTrialState,
+    frameworkMove: activeFrameworkMove,
+  })
   const relatedSpecimens = getSpecimensForLens(activeLens.id)
   const featuredIds = useMemo(() => getFeaturedLensIds(), [])
   const generatedPrompt = buildLensPrompt({ project, surface, concern, desiredOutcome, lensIds: selectedLensIds })
@@ -91,6 +110,77 @@ function App() {
             <pre>{critiqueRun.finalPrompt}</pre>
           </div>
         </div>
+      </section>
+
+      <section className="build-bench" id="build-bench" aria-labelledby="bench-title">
+        <div className="bench-sidebar">
+          <p className="eyebrow">Build Bench</p>
+          <h2 id="bench-title">Trial-and-error dashboard building, not prompt collecting.</h2>
+          <p>{dashboardTrialBench.premise}</p>
+          <div className="bench-controls" aria-label="Dashboard trial controls">
+            <label>
+              Variant
+              <select value={activeTrialVariant.id} onChange={(event) => setActiveTrialVariantId(event.target.value)}>
+                {dashboardTrialBench.variants.map((variant) => (
+                  <option value={variant.id} key={variant.id}>{variant.title}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              State
+              <select value={activeTrialState} onChange={(event) => setActiveTrialState(event.target.value as TrialState)}>
+                {dashboardTrialBench.states.map((state) => <option value={state} key={state}>{state}</option>)}
+              </select>
+            </label>
+            <label>
+              Framework move
+              <select value={activeFrameworkMove} onChange={(event) => setActiveFrameworkMove(event.target.value as FrameworkMove)}>
+                {dashboardTrialBench.frameworkMoves.map((move) => <option value={move} key={move}>{formatFrameworkMove(move)}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <article className="bench-stage">
+          <div className="bench-score">
+            <span>Usefulness score</span>
+            <strong>{activeTrialScore.score}</strong>
+            <em>{activeTrialScore.warnings.length ? `${activeTrialScore.warnings.length} warning(s)` : 'clean trial'}</em>
+          </div>
+          <div className="bench-screen" aria-label="Dashboard trial output">
+            <div className="bench-screen-topbar">
+              <strong>{activeTrialVariant.title}</strong>
+              <span>{activeTrialState} · {formatFrameworkMove(activeFrameworkMove)}</span>
+            </div>
+            <p className="bench-thesis">{activeTrialVariant.thesis}</p>
+            <div className="bench-panels">
+              {activeTrialVariant.mockPanels.map((panel) => (
+                <section className={`bench-panel role-${panel.role}`} key={`${panel.label}-${panel.value}`}>
+                  <span>{panel.label}</span>
+                  <strong>{panel.value}</strong>
+                </section>
+              ))}
+            </div>
+            <div className="bench-state-strip">
+              <span>Current state behavior</span>
+              <p>{activeTrialVariant.stateBehavior[activeTrialState]}</p>
+            </div>
+            <div className="bench-architecture">
+              <section>
+                <h4>Data shape</h4>
+                <ul>{activeTrialVariant.dataShape.map((shape) => <li key={shape}>{shape}</li>)}</ul>
+              </section>
+              <section>
+                <h4>Risks</h4>
+                <ul>{activeTrialVariant.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul>
+              </section>
+            </div>
+          </div>
+          <div className="bench-handoff">
+            <h4>Implementation handoff from this trial</h4>
+            <pre>{trialHandoff}</pre>
+          </div>
+        </article>
       </section>
 
       <section className="scenario-lab" id="scenario-lab" aria-labelledby="scenario-title">
