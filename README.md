@@ -8,6 +8,7 @@ This first slice is intentionally static and content-driven. It avoids auth, dat
 
 - Visual atlas wall of reusable lenses
 - Detail drawer for each lens
+- Specimen Studio with before/after product judgment studies
 - Prompt renderer that turns selected lenses into a tool-agnostic prompt
 - Starter content from Nic's YouTube/frontend/agent workflow library
 
