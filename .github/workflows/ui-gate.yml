@@ -59,13 +59,17 @@ jobs:
       # Screenshots are the actual deliverable: the score is supporting
       # evidence, a human judges the render. Uploaded on failure too — that is
       # when they matter most.
+      # include-hidden-files is REQUIRED: .ui-gate-out starts with a dot, and
+      # upload-artifact@v4 skips dotfiles by default, which silently uploads
+      # nothing and still reports the step as green.
       - name: Upload gate output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-gate-output
           path: .ui-gate-out/
-          if-no-files-found: warn
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 14
 
       - name: Report
