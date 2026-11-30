@@ -1,0 +1,83 @@
+name: UI gate
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.ui-gate.json'
+      - '.ui-gate-baseline.json'
+      - 'scripts/ui-gate/**'
+      - '.github/workflows/ui-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Browsers are not in node_modules, so cache them separately or every run
+      # re-downloads ~126 MB.
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      # Exit 1 = the UI regressed or fell below the floor -> fail the PR.
+      # Exit 2 = the gate could not run -> also fail, never report a pass.
+      - name: Run UI gate
+        run: npm run ui-gate
+
+      # Screenshots are the actual deliverable: the score is supporting
+      # evidence, a human judges the render. Uploaded on failure too — that is
+      # when they matter most.
+      # include-hidden-files is REQUIRED: .ui-gate-out starts with a dot, and
+      # upload-artifact@v4 skips dotfiles by default, which silently uploads
+      # nothing and still reports the step as green.
+      - name: Upload gate output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-gate-output
+          path: .ui-gate-out/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Report
+        if: always()
+        run: |
+          if [ -f .ui-gate-out/report.md ]; then
+            cat .ui-gate-out/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '## UI gate could not run' >> "$GITHUB_STEP_SUMMARY"
+            echo 'No report was produced. Check the "Run UI gate" step.' >> "$GITHUB_STEP_SUMMARY"
+          fi
