@@ -1,0 +1,14 @@
+{
+  "build": "npm run build",
+  "serve": "npx vite preview --port {PORT} --strictPort",
+  "port": 4317,
+  "baseUrl": "http://localhost:{PORT}/build-lens/",
+  "readyTimeoutMs": 60000,
+  "viewport": "1440x900",
+  "floor": 7.5,
+  "regressionTolerance": 0.3,
+  "routes": [
+    { "name": "atlas", "path": "", "shape": null }
+  ],
+  "baseline": ".ui-gate-baseline.json"
+}
